@@ -7,6 +7,7 @@ const category = document.getElementById("category")
 //seleciona os elementos da lista
 const expenseList = document.querySelector("ul")
 const expenseQuantity = document.querySelector("aside header p span")
+const expenseTotal = document.querySelector("aside header h2")
 //captura o evento de input no campo de valor
 amount.oninput = () => {
   //remove tudo que não for número do valor digitado
@@ -92,6 +93,7 @@ function expenseAdd(newExpense) {
     if (expenseList) {
       expenseList.appendChild(expenseItem);
     }
+    formClear()
     //Atualiza os totais
     updateTotals();
   } catch (error) {
@@ -106,8 +108,47 @@ try {
 const items = expenseList.children
 //atualiza a quantidade de itens na lista
 expenseQuantity.textContent = `${items.length} ${items.length > 1 ? "despesas" : "despesa"}`;
+//variavel para incrementar o total
+let total = 0;
+//percorre os itens da lista
+for (let item = 0; item < items.length; item++) {
+  const itemAmount = items[item].querySelector(".expense-amount");
+  //remove tudo que não for número ou vírgula do valor do item
+  let valueText = itemAmount.textContent.replace(/[^\d,]/g, "").replace(",", ".");
+  //converter o valor para float
+  let value = parseFloat(valueText);
+  //verifica se o valor é um número válido
+  if (isNaN(value)) {
+    alert("Valor inválido encontrado em um item da lista.");
+    return;
+  }
+  //incrementa o total com o valor do item
+  total += value;
+}
+//atualiza o total formatado como moeda
+expenseTotal.textContent = total.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 } catch (error) {
   console.log(error);
   alert("Não foi possível atualizar os totais de despesas.");
 }
+}
+
+//evento que captura o clique no ícone de remover
+expenseList.addEventListener("click", function(event) {
+  //verifica se o elemento clicado é o ícone de remover
+  if (event.target.classList.contains("remove-icon")) {
+    //remove o item da lista
+    event.target.parentElement.remove();
+    //atualiza os totais após remover o item
+    updateTotals();
+  }
+});
+
+function formClear() {
+  //limpa os campos do formulário
+  expense.value = "";
+  category.value = "";
+  amount.value = "";
+
+  expense.focus();
 }
